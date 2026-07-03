@@ -57,14 +57,13 @@ export default function FeedbackPage() {
         <title>Share Feedback | Vedhenna</title>
         <meta
           name="description"
-          content="Share private Vedhenna product feedback after receiving your order."
+          content="Share Vedhenna product feedback after receiving your natural hair care order."
         />
-        <meta name="robots" content="noindex,nofollow" />
         <link rel="canonical" href={`${siteUrl}/feedback`} />
         <meta property="og:title" content="Share Feedback | Vedhenna" />
         <meta
           property="og:description"
-          content="Share private Vedhenna product feedback after receiving your order."
+          content="Share Vedhenna product feedback after receiving your natural hair care order."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={`${siteUrl}/feedback`} />
