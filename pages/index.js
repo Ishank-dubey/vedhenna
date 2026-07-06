@@ -87,6 +87,10 @@ const business = {
       quote:
         'I have used Vedhenna. It is awesome as it makes the hair soft, shining, and thick. Loved the natural chemical-free care for my hair!',
       name: 'Shweta'
+    },
+    {
+      quote: 'My hair is soft and colour also gud..liked it..',
+      name: 'Neetu'
     }
   ]
 };
