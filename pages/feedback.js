@@ -1,8 +1,8 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
+import { siteUrl, socialImageMeta } from '../data/seo';
 
-const siteUrl = 'https://www.vedhenna.com';
 const ratingLabels = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 export default function FeedbackPage() {
@@ -59,6 +59,7 @@ export default function FeedbackPage() {
           name="description"
           content="Share Vedhenna product feedback after receiving your natural hair care order."
         />
+        <meta name="robots" content="noindex,follow" />
         <link rel="canonical" href={`${siteUrl}/feedback`} />
         <meta property="og:title" content="Share Feedback | Vedhenna" />
         <meta
@@ -67,6 +68,11 @@ export default function FeedbackPage() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={`${siteUrl}/feedback`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
       </Head>
 
       <header className="site-header feedback-header" aria-label="Vedhenna feedback page">
@@ -77,7 +83,7 @@ export default function FeedbackPage() {
 
       <main className="feedback-page">
         <section className="feedback-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care" />
+          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care" width="1717" height="916" />
           <div className="hero-overlay" />
           <div className="apply-hero-content">
             <p className="eyebrow">Customer feedback</p>

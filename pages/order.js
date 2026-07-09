@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import SiteFooter from '../components/SiteFooter';
 import { defaultProduct, getProductBySlug, products } from '../data/products';
+import { siteUrl, socialImageMeta } from '../data/seo';
 
-const siteUrl = 'https://www.vedhenna.com';
 const business = {
   phone: '+91 98286 08796',
   whatsappNumber: '919828608796',
@@ -212,6 +212,11 @@ export default function OrderPage() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={`${siteUrl}/order`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
       </Head>
 
       <header className="site-header" aria-label="Primary navigation">
@@ -229,7 +234,7 @@ export default function OrderPage() {
 
       <main className="order-page">
         <section className="feedback-hero order-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna product order" />
+          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna product order" width="1717" height="916" />
           <div className="hero-overlay" />
           <div className="apply-hero-content">
             <a href="/products">Back to products</a>
@@ -251,11 +256,11 @@ export default function OrderPage() {
             <div className="order-product-list">
               {products.map((product) => (
                 <article className="order-product-row" key={product.slug}>
-                  <img src={product.image} alt={product.name} />
+                  <img src={product.image} alt={product.name} width="1717" height="916" />
                   <div>
                     <h3>{product.name}</h3>
                     <p>{product.summary}</p>
-                    <span>{product.introductoryPrice} · {product.status}</span>
+                    <span>{product.introductoryPrice} - {product.status}</span>
                   </div>
                   <div className="quantity-control" aria-label={`${product.name} quantity`}>
                     <button

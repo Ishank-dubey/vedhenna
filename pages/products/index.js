@@ -1,11 +1,15 @@
 import Head from 'next/head';
 import SiteFooter from '../../components/SiteFooter';
 import { products } from '../../data/products';
+import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../../data/seo';
 
-const siteUrl = 'https://www.vedhenna.com';
 const title = 'Vedhenna Product Catalogue | Natural Hair Care';
 const description =
   'Explore Vedhenna Henna Paste and Vedhenna Hair Pack, two botanical hair care products from Hyderabad.';
+const breadcrumbJsonLd = getBreadcrumbJsonLd([
+  { name: 'Vedhenna', path: '/' },
+  { name: 'Products', path: '/products' }
+]);
 
 export default function ProductsPage() {
   return (
@@ -18,6 +22,15 @@ export default function ProductsPage() {
         <meta property="og:description" content={description} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={`${siteUrl}/products`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
       </Head>
 
       <header className="site-header" aria-label="Primary navigation">
@@ -35,7 +48,7 @@ export default function ProductsPage() {
 
       <main className="ingredient-page product-catalogue-page">
         <header className="apply-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care products" />
+          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care products" width="1717" height="916" />
           <div className="hero-overlay" />
           <div className="apply-hero-content">
             <a href="/">Back to Vedhenna</a>

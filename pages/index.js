@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
 import { ingredientPages } from '../data/ingredients';
 import { defaultProduct, getProductApplyPath, products } from '../data/products';
+import { siteUrl, socialImageMeta } from '../data/seo';
 
 const seo = {
   title: 'Vedhenna | Natural Hair Care',
   description:
     'Vedhenna is a Hyderabad-based natural henna hair care paste with Amla, Reetha, Shikakai, Bhringraj and herbs, delivered across India.',
-  url: 'https://www.vedhenna.com/',
-  socialImage: '/vedhenna-social.jpg'
+  url: `${siteUrl}/`
 };
 
 const business = {
@@ -100,7 +100,7 @@ const localBusinessJsonLd = {
   '@type': 'HealthAndBeautyBusiness',
   name: business.name,
   url: seo.url,
-  image: `${seo.url.replace(/\/$/, '')}${seo.socialImage}`,
+  image: socialImageMeta.url,
   description: seo.description,
   email: business.email,
   telephone: business.phone,
@@ -145,8 +145,6 @@ const monthBannerStorageKey = 'vedhenna-month-banner-dismissed';
 export default function Home() {
   const [activeSection, setActiveSection] = useState('');
   const [showMonthBanner, setShowMonthBanner] = useState(false);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '';
-  const socialImageUrl = siteUrl ? `${siteUrl}${seo.socialImage}` : seo.socialImage;
 
   const dismissMonthBanner = () => {
     setShowMonthBanner(false);
@@ -235,13 +233,13 @@ export default function Home() {
         <meta property="og:description" content={seo.description} />
         <meta property="og:url" content={seo.url} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content={socialImageUrl} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seo.title} />
         <meta name="twitter:description" content={seo.description} />
-        <meta name="twitter:image" content={socialImageUrl} />
+        <meta name="twitter:image" content={socialImageMeta.url} />
         <meta name="geo.region" content="IN-TG" />
         <meta name="geo.placename" content="Hyderabad" />
         <script
@@ -274,6 +272,8 @@ export default function Home() {
               className="month-banner-image"
               src="/vedhenna-month-banner.jpeg"
               alt="Vedhenna one month celebration banner"
+              width="853"
+              height="1280"
             />
             <div className="month-banner-actions">
               <a className="button primary" href="/order" onClick={handleBannerOrder}>
@@ -312,6 +312,8 @@ export default function Home() {
           className="hero-image"
           src={business.heroImage}
           alt={`${business.name} business image`}
+          width="1717"
+          height="916"
         />
         <div className="hero-overlay" />
         <div className="hero-content">

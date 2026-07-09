@@ -115,6 +115,7 @@ export const ingredientPages = [
   {
     name: 'Hibiscus flowers',
     slug: 'hibiscus-flowers',
+    plural: true,
     botanicalName: 'Hibiscus rosa-sinensis',
     visual: 'hibiscus',
     image: '/hibiscus-botanical.jpg',
@@ -138,6 +139,7 @@ export const ingredientPages = [
   {
     name: 'Fenugreek seeds',
     slug: 'fenugreek-seeds',
+    plural: true,
     botanicalName: 'Trigonella foenum-graecum',
     visual: 'fenugreek',
     image: '/fenugreek-botanical.jpg',

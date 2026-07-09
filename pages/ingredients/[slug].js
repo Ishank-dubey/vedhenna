@@ -1,23 +1,38 @@
 import Head from 'next/head';
 import SiteFooter from '../../components/SiteFooter';
 import { getIngredientBySlug, ingredientPages } from '../../data/ingredients';
-
-const siteUrl = 'https://www.vedhenna.com';
+import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../../data/seo';
 
 export default function IngredientPage({ ingredient }) {
   const title = `${ingredient.name} in Vedhenna Hair Care Products`;
-  const description = `${ingredient.name} is one of the botanicals used in Vedhenna natural hair care products for color, conditioning, and everyday hair wellness.`;
+  const ingredientVerb = ingredient.plural ? 'are' : 'is';
+  const description = `${ingredient.name} ${ingredientVerb} one of the botanicals used in Vedhenna natural hair care products for color, conditioning, and everyday hair wellness.`;
+  const canonicalPath = `/ingredients/${ingredient.slug}`;
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Vedhenna', path: '/' },
+    { name: 'Ingredients', path: '/#ingredients' },
+    { name: ingredient.name, path: canonicalPath }
+  ]);
 
   return (
     <>
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href={`${siteUrl}/ingredients/${ingredient.slug}`} />
+        <link rel="canonical" href={`${siteUrl}${canonicalPath}`} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
-        <meta property="og:url" content={`${siteUrl}/ingredients/${ingredient.slug}`} />
+        <meta property="og:url" content={`${siteUrl}${canonicalPath}`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
       </Head>
       <main className="ingredient-page">
         <header className="ingredient-page-header">

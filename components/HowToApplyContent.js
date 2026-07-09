@@ -1,8 +1,8 @@
 import Head from 'next/head';
 import SiteFooter from './SiteFooter';
 import { products } from '../data/products';
+import { getBreadcrumbJsonLd, getFaqJsonLd, siteUrl, socialImageMeta } from '../data/seo';
 
-const siteUrl = 'https://www.vedhenna.com';
 const shortVideoUrl = 'https://drive.google.com/file/d/1bvbESTxR0ltzB1GHDkGsTKbfMSBAhmG1/view?usp=sharing';
 const detailedVideoUrl = 'https://drive.google.com/file/d/1FICyIwqDKhRJds2PNtxps8wWjNG2_Yi0/view?usp=sharing';
 
@@ -14,6 +14,27 @@ export default function HowToApplyContent({ selectedProduct }) {
   const canonicalPath = selectedProduct.slug === 'vedhenna-henna-paste'
     ? '/how-to-apply'
     : `/how-to-apply/${selectedProduct.slug}`;
+  const breadcrumbJsonLd = getBreadcrumbJsonLd([
+    { name: 'Vedhenna', path: '/' },
+    { name: 'Products', path: '/products' },
+    { name: selectedProduct.name, path: `/products/${selectedProduct.slug}` },
+    { name: `How to Apply ${selectedProduct.shortName}`, path: canonicalPath }
+  ]);
+  const applicationFaqs = [
+    {
+      question: `Should I oil my hair before applying ${selectedProduct.shortName}?`,
+      answer: `No. Apply ${selectedProduct.shortName} on non-oiled hair so the product can spread evenly through the hair.`
+    },
+    {
+      question: `How long should I keep ${selectedProduct.shortName} on my hair?`,
+      answer: 'Keep it on for at least 2 hours. For best results, keep it for 3 hours before rinsing thoroughly with water.'
+    },
+    {
+      question: `Should I shampoo immediately after rinsing ${selectedProduct.shortName}?`,
+      answer: 'No. Rinse with water first, oil your hair at night, and shampoo the next day for better after-care.'
+    }
+  ];
+  const faqJsonLd = getFaqJsonLd(applicationFaqs);
 
   return (
     <>
@@ -25,6 +46,19 @@ export default function HowToApplyContent({ selectedProduct }) {
         <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={`${siteUrl}${canonicalPath}`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
       </Head>
 
       <header className="site-header" aria-label="Primary navigation">
@@ -42,7 +76,7 @@ export default function HowToApplyContent({ selectedProduct }) {
 
       <main className="ingredient-page apply-page">
         <header className="apply-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care branding" />
+          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care branding" width="1717" height="916" />
           <div className="hero-overlay" />
           <div className="apply-hero-content">
             <a href="/products">Back to products</a>
@@ -154,6 +188,21 @@ export default function HowToApplyContent({ selectedProduct }) {
               </article>
             </div>
           ) : null}
+        </section>
+
+        <section className="apply-faqs" aria-label={`${selectedProduct.name} application questions`}>
+          <div className="section-heading compact">
+            <p className="eyebrow">Application FAQ</p>
+            <h2>Common questions before applying {selectedProduct.shortName}.</h2>
+          </div>
+          <div className="faq-list">
+            {applicationFaqs.map((faq) => (
+              <article className="ingredient-info-card faq-item" key={faq.question}>
+                <h3>{faq.question}</h3>
+                <p>{faq.answer}</p>
+              </article>
+            ))}
+          </div>
         </section>
         <SiteFooter />
       </main>

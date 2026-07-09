@@ -1,10 +1,14 @@
 import Head from 'next/head';
 import SiteFooter from '../components/SiteFooter';
+import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../data/seo';
 
-const siteUrl = 'https://www.vedhenna.com';
 const title = 'Natural Henna Hair Care Paste in Hyderabad | Vedhenna';
 const description =
   'Vedhenna is a Hyderabad-based natural henna hair care paste made with traditional herbs and available for delivery across India.';
+const breadcrumbJsonLd = getBreadcrumbJsonLd([
+  { name: 'Vedhenna', path: '/' },
+  { name: 'Natural Henna Hair Care Paste in Hyderabad', path: '/natural-henna-hair-care-hyderabad' }
+]);
 
 export default function NaturalHennaHairCareHyderabadPage() {
   return (
@@ -17,6 +21,15 @@ export default function NaturalHennaHairCareHyderabadPage() {
         <meta property="og:description" content={description} />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={`${siteUrl}/natural-henna-hair-care-hyderabad`} />
+        <meta property="og:image" content={socialImageMeta.url} />
+        <meta property="og:image:width" content={socialImageMeta.width} />
+        <meta property="og:image:height" content={socialImageMeta.height} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={socialImageMeta.url} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
       </Head>
 
       <header className="site-header" aria-label="Primary navigation">
@@ -34,7 +47,7 @@ export default function NaturalHennaHairCareHyderabadPage() {
 
       <main className="ingredient-page local-seo-page">
         <header className="apply-hero local-seo-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural henna hair care paste" />
+          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural henna hair care paste" width="1717" height="916" />
           <div className="hero-overlay" />
           <div className="apply-hero-content">
             <a href="/">Back to Vedhenna</a>

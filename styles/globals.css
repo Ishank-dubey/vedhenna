@@ -553,6 +553,25 @@ a.stat:hover {
   cursor: default;
 }
 
+.product-faq-card {
+  grid-column: 1 / -1;
+}
+
+.faq-list {
+  display: grid;
+  gap: 18px;
+}
+
+.faq-item h3 {
+  color: var(--forest);
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.faq-item p {
+  margin: 0;
+}
+
 .how-to-apply {
   background: var(--panel);
   border: 1px solid rgba(31, 93, 80, 0.18);
@@ -1151,15 +1170,22 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--ink);
+  cursor: default;
   font: inherit;
   line-height: 1.55;
   margin: 0;
   min-height: 116px;
   overflow-x: auto;
   padding: 14px;
-  resize: vertical;
+  resize: none;
   white-space: pre-wrap;
   width: 100%;
+}
+
+.order-summary-textarea:focus {
+  border-color: var(--line);
+  box-shadow: none;
+  outline: none;
 }
 
 .order-summary-box p:last-child {
@@ -1519,6 +1545,16 @@ textarea {
   padding: 0 clamp(20px, 6vw, 84px) 76px;
 }
 
+.apply-faqs {
+  background: #fffdf7;
+  padding: 0 clamp(20px, 6vw, 84px) 76px;
+}
+
+.apply-faqs .faq-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
 .apply-video-grid {
   display: grid;
   gap: 22px;
@@ -1645,6 +1681,7 @@ textarea {
   .product-detail-section,
   .apply-steps,
   .apply-video-grid,
+  .apply-faqs .faq-list,
   .local-seo-grid,
   .usage-benefits-grid,
   .band,
