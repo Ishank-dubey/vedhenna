@@ -49,8 +49,6 @@ export default function OrderPage() {
   const [fallbackEmailLink, setFallbackEmailLink] = useState('');
   const [showMobileFallback, setShowMobileFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderMessage, setOrderMessage] = useState('');
-  const [hasEditedOrderMessage, setHasEditedOrderMessage] = useState(false);
 
   useEffect(() => {
     if (!router.isReady) {
@@ -91,12 +89,6 @@ export default function OrderPage() {
       ''
     ].join('\n');
   }, [selectedItems]);
-
-  useEffect(() => {
-    if (!hasEditedOrderMessage) {
-      setOrderMessage(orderDetails);
-    }
-  }, [hasEditedOrderMessage, orderDetails]);
 
   const setProductQuantity = (slug, nextQuantity) => {
     setQuantities((currentQuantities) => ({
@@ -195,8 +187,6 @@ export default function OrderPage() {
 
       setFormStatus('Order sent. We will get back soon.');
       form.reset();
-      setHasEditedOrderMessage(false);
-      setOrderMessage(orderDetails);
     } catch (error) {
       setFormStatus('');
       setFallbackEmailLink(getContactEmailLink(contactDetails));
@@ -301,11 +291,8 @@ export default function OrderPage() {
                 className="order-summary-textarea"
                 name="message"
                 rows="6"
-                value={orderMessage}
-                onChange={(event) => {
-                  setOrderMessage(event.target.value);
-                  setHasEditedOrderMessage(true);
-                }}
+                value={orderDetails}
+                readOnly
                 required
               />
               <p>
