@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
+import { trackEvent } from '../data/analytics';
 import { siteUrl, socialImageMeta } from '../data/seo';
 
 const ratingLabels = ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -25,6 +26,7 @@ export default function FeedbackPage() {
     setStatus('');
     setError('');
     setIsSubmitting(true);
+    trackEvent('Feedback Submit Started', { rating });
 
     try {
       const response = await fetch('/api/feedback', {
@@ -42,9 +44,14 @@ export default function FeedbackPage() {
       }
 
       setStatus('Thank you. Your feedback has been sent.');
+      trackEvent('Feedback Submit Success', { rating });
       form.reset();
       setRating(5);
     } catch (feedbackError) {
+      trackEvent('Feedback Submit Failed', {
+        rating,
+        message: feedbackError.message
+      });
       setError(`${feedbackError.message} Please try again in a little while.`);
     } finally {
       setIsSubmitting(false);

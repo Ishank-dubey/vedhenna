@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import SiteFooter from '../../components/SiteFooter';
+import { trackEvent } from '../../data/analytics';
 import { getProductApplyPath, getProductBySlug, products } from '../../data/products';
 import {
   getAbsoluteUrl,
@@ -108,7 +109,14 @@ export default function ProductPage({ product }) {
             <h1>{product.name}</h1>
             <p>{product.heroLine}</p>
             <div className="local-seo-actions">
-              <a className="button primary" href={`/order?product=${product.slug}`}>
+              <a
+                className="button primary"
+                href={`/order?product=${product.slug}`}
+                onClick={() => trackEvent('Order CTA Clicked', {
+                  location: 'product_detail_hero',
+                  product: product.slug
+                })}
+              >
                 Order now
               </a>
               <a className="button secondary" href={getProductApplyPath(product)}>
@@ -181,7 +189,14 @@ export default function ProductPage({ product }) {
               <a className="button primary" href={getProductApplyPath(product)}>
                 Read how to apply
               </a>
-              <a className="button secondary" href={`/order?product=${product.slug}`}>
+              <a
+                className="button secondary"
+                href={`/order?product=${product.slug}`}
+                onClick={() => trackEvent('Order CTA Clicked', {
+                  location: 'product_detail_application',
+                  product: product.slug
+                })}
+              >
                 Start order
               </a>
             </div>

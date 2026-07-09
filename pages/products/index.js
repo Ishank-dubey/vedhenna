@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import SiteFooter from '../../components/SiteFooter';
+import { trackEvent } from '../../data/analytics';
 import { products } from '../../data/products';
 import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../../data/seo';
 
@@ -81,7 +82,14 @@ export default function ProductsPage() {
                 </div>
                 <div className="product-card-actions">
                   <a className="button primary" href={`/products/${product.slug}`}>View product</a>
-                  <a className="button secondary" href={`/order?product=${product.slug}`}>
+                  <a
+                    className="button secondary"
+                    href={`/order?product=${product.slug}`}
+                    onClick={() => trackEvent('Order CTA Clicked', {
+                      location: 'product_catalogue',
+                      product: product.slug
+                    })}
+                  >
                     Order now
                   </a>
                 </div>

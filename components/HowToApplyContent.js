@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import SiteFooter from './SiteFooter';
+import { trackEvent } from '../data/analytics';
 import { products } from '../data/products';
 import { getBreadcrumbJsonLd, getFaqJsonLd, siteUrl, socialImageMeta } from '../data/seo';
 
@@ -142,7 +143,14 @@ export default function HowToApplyContent({ selectedProduct }) {
           <article className="ingredient-info-card apply-card">
             <h2>Tip for richer color</h2>
             <p>Avoid shampoo immediately after rinsing. Waiting until the next day helps support a richer color result.</p>
-            <a className="button primary apply-order-link" href={`/order?product=${selectedProduct.slug}`}>
+            <a
+              className="button primary apply-order-link"
+              href={`/order?product=${selectedProduct.slug}`}
+              onClick={() => trackEvent('Order CTA Clicked', {
+                location: 'how_to_apply',
+                product: selectedProduct.slug
+              })}
+            >
               Order {selectedProduct.shortName}
             </a>
           </article>

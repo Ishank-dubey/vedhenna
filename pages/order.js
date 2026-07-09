@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import SiteFooter from '../components/SiteFooter';
+import { getProductQuantityPayload, trackEvent } from '../data/analytics';
 import { defaultProduct, getProductBySlug, products } from '../data/products';
 import { siteUrl, socialImageMeta } from '../data/seo';
 
@@ -91,10 +92,21 @@ export default function OrderPage() {
   }, [selectedItems]);
 
   const setProductQuantity = (slug, nextQuantity) => {
+    const currentQuantity = quantities[slug] || 0;
+    const normalizedQuantity = Math.max(0, nextQuantity);
+
     setQuantities((currentQuantities) => ({
       ...currentQuantities,
-      [slug]: Math.max(0, nextQuantity)
+      [slug]: normalizedQuantity
     }));
+
+    if (normalizedQuantity !== currentQuantity) {
+      trackEvent('Order Quantity Changed', {
+        product: slug,
+        quantity: normalizedQuantity,
+        action: normalizedQuantity > currentQuantity ? 'increase' : 'decrease'
+      });
+    }
   };
 
   const getContactEmailLink = ({ name, email, phone, address, message }) => {
@@ -134,6 +146,9 @@ export default function OrderPage() {
     event.preventDefault();
 
     if (!selectedItems.length) {
+      trackEvent('Order Submit Blocked', {
+        reason: 'no_products'
+      });
       setFormError('Please select at least one Vedhenna product before placing the order.');
       return;
     }
@@ -148,6 +163,9 @@ export default function OrderPage() {
     const note = String(formData.get('note') || '').trim();
 
     if (!summary) {
+      trackEvent('Order Submit Blocked', {
+        reason: 'empty_summary'
+      });
       setFormError('Please confirm the order summary before placing the order.');
       return;
     }
@@ -158,11 +176,16 @@ export default function OrderPage() {
     setFormError('');
     setShowMobileFallback(false);
     setIsSubmitting(true);
+    trackEvent('Order Submit Started', getProductQuantityPayload(selectedItems));
 
     if (isLikelyMobileDevice()) {
       setFallbackEmailLink(getContactEmailLink(contactDetails));
       setFormStatus('If WhatsApp did not open, use Email or Call.');
       setShowMobileFallback(true);
+      trackEvent('Order WhatsApp Opened', {
+        ...getProductQuantityPayload(selectedItems),
+        device: 'mobile'
+      });
       window.open(getContactWhatsappLink(contactDetails), '_blank', 'noopener,noreferrer');
       setIsSubmitting(false);
       return;
@@ -186,10 +209,15 @@ export default function OrderPage() {
       }
 
       setFormStatus('Order sent. We will get back soon.');
+      trackEvent('Order Submit Success', getProductQuantityPayload(selectedItems));
       form.reset();
     } catch (error) {
       setFormStatus('');
       setFallbackEmailLink(getContactEmailLink(contactDetails));
+      trackEvent('Order Submit Failed', {
+        ...getProductQuantityPayload(selectedItems),
+        message: error.message
+      });
       setFormError(`${error.message} You can still contact us by WhatsApp, phone, or email.`);
     } finally {
       setIsSubmitting(false);
@@ -336,8 +364,18 @@ export default function OrderPage() {
             ) : null}
             {showMobileFallback ? (
               <div className="form-fallbacks mobile-fallback" aria-label="Contact fallback options">
-                <a href={fallbackEmailLink}>Email</a>
-                <a href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}>Call</a>
+                <a
+                  href={fallbackEmailLink}
+                  onClick={() => trackEvent('Order Fallback Clicked', { channel: 'email' })}
+                >
+                  Email
+                </a>
+                <a
+                  href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}
+                  onClick={() => trackEvent('Order Fallback Clicked', { channel: 'call' })}
+                >
+                  Call
+                </a>
               </div>
             ) : null}
             {formError ? (
@@ -348,10 +386,16 @@ export default function OrderPage() {
                     href={`https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(orderDetails)}`}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => trackEvent('Order Fallback Clicked', { channel: 'whatsapp' })}
                   >
                     WhatsApp
                   </a>
-                  <a href={fallbackEmailLink}>Email</a>
+                  <a
+                    href={fallbackEmailLink}
+                    onClick={() => trackEvent('Order Fallback Clicked', { channel: 'email' })}
+                  >
+                    Email
+                  </a>
                 </div>
               </div>
             ) : null}

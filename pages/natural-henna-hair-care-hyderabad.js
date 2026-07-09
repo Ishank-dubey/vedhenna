@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import SiteFooter from '../components/SiteFooter';
+import { trackEvent } from '../data/analytics';
 import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../data/seo';
 
 const title = 'Natural Henna Hair Care Paste in Hyderabad | Vedhenna';
@@ -98,7 +99,13 @@ export default function NaturalHennaHairCareHyderabadPage() {
           </div>
 
           <div className="local-seo-actions">
-            <a className="button primary" href="/order">Order Vedhenna</a>
+            <a
+              className="button primary"
+              href="/order"
+              onClick={() => trackEvent('Order CTA Clicked', { location: 'hyderabad_landing' })}
+            >
+              Order Vedhenna
+            </a>
             <a className="button secondary" href="/how-to-apply">How to apply</a>
           </div>
         </section>

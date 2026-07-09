@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import SiteFooter from '../components/SiteFooter';
+import { trackEvent } from '../data/analytics';
 import { ingredientPages } from '../data/ingredients';
 import { defaultProduct, getProductApplyPath, products } from '../data/products';
 import { siteUrl, socialImageMeta } from '../data/seo';
@@ -276,7 +277,14 @@ export default function Home() {
               height="1280"
             />
             <div className="month-banner-actions">
-              <a className="button primary" href="/order" onClick={handleBannerOrder}>
+              <a
+                className="button primary"
+                href="/order"
+                onClick={() => {
+                  trackEvent('Order CTA Clicked', { location: 'month_banner' });
+                  handleBannerOrder();
+                }}
+              >
                 Order now
               </a>
             </div>
@@ -322,11 +330,19 @@ export default function Home() {
           <p className="hero-title">{business.headline}</p>
           <p className="hero-copy">{business.intro}</p>
           <div className="hero-actions">
-            <a className="button whatsapp" href="/order">
+            <a
+              className="button whatsapp"
+              href="/order"
+              onClick={() => trackEvent('Order CTA Clicked', { location: 'home_hero' })}
+            >
               <Icon>&gt;</Icon>
               Order now
             </a>
-            <a className="button secondary" href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}>
+            <a
+              className="button secondary"
+              href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}
+              onClick={() => trackEvent('Contact Clicked', { channel: 'phone', location: 'home_hero' })}
+            >
               <Icon>#</Icon>
               {business.phone}
             </a>
@@ -370,7 +386,14 @@ export default function Home() {
               </div>
               <div className="product-card-actions">
                 <a className="button primary" href={`/products/${product.slug}`}>View product</a>
-                <a className="button secondary" href={`/order?product=${product.slug}`}>
+                <a
+                  className="button secondary"
+                  href={`/order?product=${product.slug}`}
+                  onClick={() => trackEvent('Order CTA Clicked', {
+                    location: 'home_product_card',
+                    product: product.slug
+                  })}
+                >
                   Order now
                 </a>
               </div>
@@ -471,8 +494,18 @@ export default function Home() {
       <section className="contact-details" aria-label="Contact details">
         <p className="eyebrow">Contact Details</p>
         <div className="contact-details-list">
-          <a href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}>{business.phone}</a>
-          <a href={`mailto:${business.email}`}>{business.email}</a>
+          <a
+            href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}
+            onClick={() => trackEvent('Contact Clicked', { channel: 'phone', location: 'home_contact_details' })}
+          >
+            {business.phone}
+          </a>
+          <a
+            href={`mailto:${business.email}`}
+            onClick={() => trackEvent('Contact Clicked', { channel: 'email', location: 'home_contact_details' })}
+          >
+            {business.email}
+          </a>
           <span>{business.location}</span>
         </div>
       </section>
