@@ -58,14 +58,16 @@ a {
 }
 
 .brand {
+  color: #123d34;
   font-weight: 800;
   gap: 10px;
 }
 
 .site-header nav {
-  color: var(--muted);
+  color: #263632;
   font-size: 0.92rem;
   gap: clamp(12px, 2.6vw, 28px);
+  font-weight: 800;
 }
 
 .site-header nav a {
@@ -74,9 +76,20 @@ a {
   transition: background 160ms ease, color 160ms ease;
 }
 
+.site-header nav a:hover,
+.site-header nav a:focus-visible {
+  background: rgba(31, 93, 80, 0.08);
+  color: #123d34;
+}
+
+.site-header nav a:focus-visible {
+  outline: 2px solid rgba(31, 93, 80, 0.38);
+  outline-offset: 2px;
+}
+
 .site-header nav a.active {
-  background: rgba(31, 93, 80, 0.1);
-  color: var(--forest);
+  background: rgba(31, 93, 80, 0.14);
+  color: #123d34;
   font-weight: 900;
 }
 
