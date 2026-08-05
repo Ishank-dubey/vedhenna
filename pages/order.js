@@ -51,6 +51,8 @@ export default function OrderPage() {
   const [fallbackEmailLink, setFallbackEmailLink] = useState('');
   const [showMobileFallback, setShowMobileFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [citySuggestions, setCitySuggestions] = useState([]);
+  const [postalSuggestions, setPostalSuggestions] = useState([]);
   const [deliveryLocation, setDeliveryLocation] = useState({
     country: 'India',
     state: '',
@@ -58,6 +60,65 @@ export default function OrderPage() {
     postalCode: ''
   });
   const isIndiaDelivery = deliveryLocation.country.trim().toLowerCase() === 'india';
+
+  useEffect(() => {
+    if (!isIndiaDelivery || !indiaStates.includes(deliveryLocation.state)) {
+      setCitySuggestions([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const query = new URLSearchParams({ state: deliveryLocation.state });
+
+    fetch(`/api/india-cities?${query}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result) => setCitySuggestions(Array.isArray(result?.cities) ? result.cities : []))
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setCitySuggestions([]);
+        }
+      });
+
+    return () => controller.abort();
+  }, [deliveryLocation.state, isIndiaDelivery]);
+
+  useEffect(() => {
+    if (!isIndiaDelivery || !/^[1-9][0-9]{5}$/.test(deliveryLocation.postalCode)) {
+      setPostalSuggestions([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const query = new URLSearchParams({ postalCode: deliveryLocation.postalCode });
+
+    fetch(`/api/postal-location?${query}`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((location) => {
+        if (!location) {
+          setPostalSuggestions([]);
+          return;
+        }
+
+        setPostalSuggestions(Array.isArray(location.suggestions) ? location.suggestions : []);
+        setDeliveryLocation((currentLocation) => ({
+          ...currentLocation,
+          state: location.state || currentLocation.state,
+          city: currentLocation.city || location.city || ''
+        }));
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setPostalSuggestions([]);
+        }
+      });
+
+    return () => controller.abort();
+  }, [deliveryLocation.postalCode, isIndiaDelivery]);
+
+  const availableCitySuggestions = useMemo(
+    () => [...new Set([...postalSuggestions, ...citySuggestions])],
+    [citySuggestions, postalSuggestions]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -416,7 +477,9 @@ export default function OrderPage() {
                     return {
                       ...location,
                       country,
-                      state: wasIndia === willBeIndia ? location.state : ''
+                      state: wasIndia === willBeIndia ? location.state : '',
+                      city: wasIndia === willBeIndia ? location.city : '',
+                      postalCode: wasIndia === willBeIndia ? location.postalCode : ''
                     };
                   })}
                   required
@@ -436,10 +499,14 @@ export default function OrderPage() {
                   autoComplete="address-level1"
                   placeholder="State"
                   value={deliveryLocation.state}
-                  onChange={(event) => setDeliveryLocation((location) => ({
-                    ...location,
-                    state: event.target.value
-                  }))}
+                  onChange={(event) => {
+                    const state = event.target.value;
+                    setDeliveryLocation((location) => ({
+                      ...location,
+                      state,
+                      city: state === location.state ? location.city : ''
+                    }));
+                  }}
                   required
                 />
                 {isIndiaDelivery ? (
@@ -455,6 +522,7 @@ export default function OrderPage() {
                 <input
                   type="text"
                   name="city"
+                  list={isIndiaDelivery && availableCitySuggestions.length ? 'india-city-options' : undefined}
                   autoComplete="address-level2"
                   placeholder="City"
                   value={deliveryLocation.city}
@@ -464,6 +532,13 @@ export default function OrderPage() {
                   }))}
                   required
                 />
+                {isIndiaDelivery && availableCitySuggestions.length ? (
+                  <datalist id="india-city-options">
+                    {availableCitySuggestions.map((city) => (
+                      <option value={city} key={city} />
+                    ))}
+                  </datalist>
+                ) : null}
               </label>
               <label>
                 PIN / Postal code {!isIndiaDelivery ? <span className="optional-label">Optional</span> : null}
