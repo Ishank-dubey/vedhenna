@@ -1,43 +1,4 @@
-const INDIA_REGION_NAMES = {
-  AN: 'Andaman and Nicobar Islands',
-  AP: 'Andhra Pradesh',
-  AR: 'Arunachal Pradesh',
-  AS: 'Assam',
-  BR: 'Bihar',
-  CH: 'Chandigarh',
-  CG: 'Chhattisgarh',
-  DH: 'Dadra and Nagar Haveli and Daman and Diu',
-  DL: 'Delhi',
-  GA: 'Goa',
-  GJ: 'Gujarat',
-  HR: 'Haryana',
-  HP: 'Himachal Pradesh',
-  JK: 'Jammu and Kashmir',
-  JH: 'Jharkhand',
-  KA: 'Karnataka',
-  KL: 'Kerala',
-  LA: 'Ladakh',
-  LD: 'Lakshadweep',
-  MP: 'Madhya Pradesh',
-  MH: 'Maharashtra',
-  MN: 'Manipur',
-  ML: 'Meghalaya',
-  MZ: 'Mizoram',
-  NL: 'Nagaland',
-  OD: 'Odisha',
-  PY: 'Puducherry',
-  PB: 'Punjab',
-  RJ: 'Rajasthan',
-  SK: 'Sikkim',
-  TN: 'Tamil Nadu',
-  TS: 'Telangana',
-  TG: 'Telangana',
-  TR: 'Tripura',
-  UP: 'Uttar Pradesh',
-  UK: 'Uttarakhand',
-  UT: 'Uttarakhand',
-  WB: 'West Bengal'
-};
+import { indiaRegionNames } from '../../data/locations';
 
 const decodeHeader = (value) => {
   if (!value) {
@@ -74,7 +35,7 @@ export default function handler(req, res) {
   return res.status(200).json({
     country,
     state: countryCode === 'IN'
-      ? INDIA_REGION_NAMES[regionCode] || decodeHeader(req.headers['x-vercel-ip-country-region'])
+      ? indiaRegionNames[regionCode] || decodeHeader(req.headers['x-vercel-ip-country-region'])
       : decodeHeader(req.headers['x-vercel-ip-country-region']),
     city: decodeHeader(req.headers['x-vercel-ip-city']),
     postalCode: decodeHeader(req.headers['x-vercel-ip-postal-code'])

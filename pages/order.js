@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import SiteFooter from '../components/SiteFooter';
 import { getProductQuantityPayload, trackEvent } from '../data/analytics';
+import { countries, indiaStates } from '../data/locations';
 import { defaultProduct, getProductBySlug, products } from '../data/products';
 import { siteUrl, socialImageMeta } from '../data/seo';
 
@@ -404,20 +405,34 @@ export default function OrderPage() {
                 <input
                   type="text"
                   name="country"
+                  list="country-options"
                   autoComplete="country-name"
                   value={deliveryLocation.country}
-                  onChange={(event) => setDeliveryLocation((location) => ({
-                    ...location,
-                    country: event.target.value
-                  }))}
+                  onChange={(event) => setDeliveryLocation((location) => {
+                    const country = event.target.value;
+                    const wasIndia = location.country.trim().toLowerCase() === 'india';
+                    const willBeIndia = country.trim().toLowerCase() === 'india';
+
+                    return {
+                      ...location,
+                      country,
+                      state: wasIndia === willBeIndia ? location.state : ''
+                    };
+                  })}
                   required
                 />
+                <datalist id="country-options">
+                  {countries.map((country) => (
+                    <option value={country.name} key={country.code} />
+                  ))}
+                </datalist>
               </label>
               <label>
                 State
                 <input
                   type="text"
                   name="state"
+                  list={isIndiaDelivery ? 'india-state-options' : undefined}
                   autoComplete="address-level1"
                   placeholder="State"
                   value={deliveryLocation.state}
@@ -427,6 +442,13 @@ export default function OrderPage() {
                   }))}
                   required
                 />
+                {isIndiaDelivery ? (
+                  <datalist id="india-state-options">
+                    {indiaStates.map((state) => (
+                      <option value={state} key={state} />
+                    ))}
+                  </datalist>
+                ) : null}
               </label>
               <label>
                 City
