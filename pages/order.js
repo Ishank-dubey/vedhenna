@@ -50,6 +50,39 @@ export default function OrderPage() {
   const [fallbackEmailLink, setFallbackEmailLink] = useState('');
   const [showMobileFallback, setShowMobileFallback] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deliveryLocation, setDeliveryLocation] = useState({
+    country: 'India',
+    state: '',
+    city: '',
+    postalCode: ''
+  });
+  const isIndiaDelivery = deliveryLocation.country.trim().toLowerCase() === 'india';
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch('/api/location', { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((location) => {
+        if (!location) {
+          return;
+        }
+
+        setDeliveryLocation((currentLocation) => ({
+          country: location.country || currentLocation.country,
+          state: currentLocation.state || location.state,
+          city: currentLocation.city || location.city,
+          postalCode: currentLocation.postalCode || location.postalCode
+        }));
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          console.warn('Could not suggest a delivery location.', error);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!router.isReady) {
@@ -109,7 +142,7 @@ export default function OrderPage() {
     }
   };
 
-  const getContactEmailLink = ({ name, email, phone, address, message }) => {
+  const getContactEmailLink = ({ name, email, phone, address, country, state, city, postalCode, message }) => {
     const emailLines = [
       message,
       '',
@@ -121,18 +154,28 @@ export default function OrderPage() {
       emailLines.push(`Phone: ${phone}`);
     }
 
-    emailLines.push(`Delivery address: ${address}`);
+    emailLines.push(
+      `Delivery address: ${address}`,
+      `City: ${city}`,
+      `State: ${state}`,
+      `PIN code: ${postalCode}`,
+      `Country: ${country}`
+    );
 
     return `mailto:${business.email}?subject=${encodeURIComponent('Vedhenna order')}&body=${encodeURIComponent(emailLines.join('\n'))}`;
   };
 
-  const getContactWhatsappLink = ({ name, email, phone, address, message }) => {
+  const getContactWhatsappLink = ({ name, email, phone, address, country, state, city, postalCode, message }) => {
     const whatsappLines = [
       message,
       '',
       `Name: ${name}`,
       `Email: ${email}`,
-      `Delivery address: ${address}`
+      `Delivery address: ${address}`,
+      `City: ${city}`,
+      `State: ${state}`,
+      `PIN code: ${postalCode}`,
+      `Country: ${country}`
     ];
 
     if (phone) {
@@ -159,6 +202,10 @@ export default function OrderPage() {
     const email = formData.get('email');
     const phone = formData.get('phone');
     const address = formData.get('address');
+    const country = formData.get('country');
+    const state = formData.get('state');
+    const city = formData.get('city');
+    const postalCode = formData.get('postalCode');
     const summary = String(formData.get('message') || '').trim();
     const note = String(formData.get('note') || '').trim();
 
@@ -171,7 +218,7 @@ export default function OrderPage() {
     }
 
     const message = note ? `${summary}\n\nCustomer note:\n${note}` : summary;
-    const contactDetails = { name, email, phone, address, message };
+    const contactDetails = { name, email, phone, address, country, state, city, postalCode, message };
 
     setFormError('');
     setShowMobileFallback(false);
@@ -211,6 +258,7 @@ export default function OrderPage() {
       setFormStatus('Order sent. We will get back soon.');
       trackEvent('Order Submit Success', getProductQuantityPayload(selectedItems));
       form.reset();
+      setDeliveryLocation({ country: 'India', state: '', city: '', postalCode: '' });
     } catch (error) {
       setFormStatus('');
       setFallbackEmailLink(getContactEmailLink(contactDetails));
@@ -350,6 +398,72 @@ export default function OrderPage() {
               Address
               <textarea name="address" rows="3" placeholder="Delivery address" required />
             </label>
+            <div className="delivery-location-fields">
+              <label>
+                Country
+                <input
+                  type="text"
+                  name="country"
+                  autoComplete="country-name"
+                  value={deliveryLocation.country}
+                  onChange={(event) => setDeliveryLocation((location) => ({
+                    ...location,
+                    country: event.target.value
+                  }))}
+                  required
+                />
+              </label>
+              <label>
+                State
+                <input
+                  type="text"
+                  name="state"
+                  autoComplete="address-level1"
+                  placeholder="State"
+                  value={deliveryLocation.state}
+                  onChange={(event) => setDeliveryLocation((location) => ({
+                    ...location,
+                    state: event.target.value
+                  }))}
+                  required
+                />
+              </label>
+              <label>
+                City
+                <input
+                  type="text"
+                  name="city"
+                  autoComplete="address-level2"
+                  placeholder="City"
+                  value={deliveryLocation.city}
+                  onChange={(event) => setDeliveryLocation((location) => ({
+                    ...location,
+                    city: event.target.value
+                  }))}
+                  required
+                />
+              </label>
+              <label>
+                PIN / Postal code {!isIndiaDelivery ? <span className="optional-label">Optional</span> : null}
+                <input
+                  type="text"
+                  name="postalCode"
+                  autoComplete="postal-code"
+                  inputMode={isIndiaDelivery ? 'numeric' : 'text'}
+                  pattern={isIndiaDelivery ? '[1-9][0-9]{5}' : undefined}
+                  maxLength={isIndiaDelivery ? 6 : 12}
+                  placeholder={isIndiaDelivery ? '6-digit PIN code' : 'Postal code'}
+                  value={deliveryLocation.postalCode}
+                  onChange={(event) => setDeliveryLocation((location) => ({
+                    ...location,
+                    postalCode: isIndiaDelivery
+                      ? event.target.value.replace(/\D/g, '').slice(0, 6)
+                      : event.target.value.slice(0, 12)
+                  }))}
+                  required={isIndiaDelivery}
+                />
+              </label>
+            </div>
             <label>
               Note <span className="optional-label">Optional</span>
               <textarea name="note" rows="4" placeholder="Any timing, delivery, or product note..." />
