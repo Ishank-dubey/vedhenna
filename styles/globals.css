@@ -1959,3 +1959,14 @@ h2 {
     padding-block: 40px;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-content {
+    animation: home-intro 520ms ease-out;
+  }
+}
+
+@keyframes home-intro {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
