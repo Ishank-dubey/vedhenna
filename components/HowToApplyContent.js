@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import { trackEvent } from '../data/analytics';
 import { products } from '../data/products';
@@ -62,19 +63,7 @@ export default function HowToApplyContent({ selectedProduct }) {
         />
       </Head>
 
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-        <nav>
-          <a href="/products">Products</a>
-          <a href="/#ingredients">Ingredients</a>
-          <a href="/#reviews">Reviews</a>
-          <a className="active" href={canonicalPath} aria-current="page">How to Apply</a>
-          <a href={`/order?product=${selectedProduct.slug}`}>Order</a>
-        </nav>
-      </header>
-
+      <SiteHeader product={selectedProduct} />
       <main className="ingredient-page apply-page">
         <header className="apply-hero">
           <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care branding" width="1717" height="916" />

@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import { getIngredientBySlug, ingredientPages } from '../../data/ingredients';
 import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../../data/seo';
@@ -34,6 +35,7 @@ export default function IngredientPage({ ingredient }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
       </Head>
+      <SiteHeader />
       <main className="ingredient-page">
         <header className="ingredient-page-header">
           <a href="/#ingredients">Back to ingredients</a>

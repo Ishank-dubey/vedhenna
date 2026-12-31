@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
+import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { getProductQuantityPayload, trackEvent } from '../data/analytics';
 import { countries, indiaStates } from '../data/locations';
@@ -26,22 +27,6 @@ const getInitialQuantities = (selectedSlug = defaultProduct.slug) =>
     ...quantities,
     [product.slug]: product.slug === selectedSlug ? 1 : 0
   }), {});
-
-const scrollToOrderForm = (behavior = 'smooth') => {
-  const form = document.getElementById('order-form');
-
-  if (!form) {
-    return;
-  }
-
-  const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
-  const formTop = form.getBoundingClientRect().top + window.scrollY;
-
-  window.scrollTo({
-    top: Math.max(0, formTop - headerHeight - 24),
-    behavior
-  });
-};
 
 export default function OrderPage() {
   const router = useRouter();
@@ -153,15 +138,6 @@ export default function OrderPage() {
 
     const productFromQuery = getProductBySlug(router.query.product) || defaultProduct;
     setQuantities(getInitialQuantities(productFromQuery.slug));
-
-    if (router.query.product) {
-      const scrollDelays = [0, 160, 420, 800];
-      const timers = scrollDelays.map((delay, index) =>
-        window.setTimeout(() => scrollToOrderForm(index === 0 ? 'auto' : 'smooth'), delay)
-      );
-
-      return () => timers.forEach((timer) => window.clearTimeout(timer));
-    }
   }, [router.isReady, router.query.product]);
 
   const selectedItems = useMemo(
@@ -357,39 +333,18 @@ export default function OrderPage() {
         <meta name="twitter:image" content={socialImageMeta.url} />
       </Head>
 
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-        <nav>
-          <a href="/products">Products</a>
-          <a href="/#ingredients">Ingredients</a>
-          <a href="/#reviews">Reviews</a>
-          <a href="/how-to-apply">How to Apply</a>
-          <a className="active" href="/order" aria-current="page">Order</a>
-        </nav>
-      </header>
-
+      <SiteHeader />
       <main className="order-page">
-        <section className="feedback-hero order-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna product order" width="1717" height="916" />
-          <div className="hero-overlay" />
-          <div className="apply-hero-content">
-            <a href="/products">Back to products</a>
-            <p className="eyebrow">Order Vedhenna</p>
-            <h1>Select products and start your order.</h1>
-            <p>
-              Choose the products and quantities below. Your selected product details are added to the order message
-              automatically.
-            </p>
-          </div>
-        </section>
+        <header className="order-heading">
+          <h1>Your order</h1>
+          <p>Choose quantities, then enter your delivery details.</p>
+        </header>
 
         <section className="order-builder" aria-label="Vedhenna order builder">
           <div className="order-products">
             <div className="section-heading compact">
               <p className="eyebrow">Products</p>
-              <h2>Choose quantity.</h2>
+              <h2>Choose quantity</h2>
             </div>
             <div className="order-product-list">
               {products.map((product) => (

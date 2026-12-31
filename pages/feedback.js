@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { useState } from 'react';
+import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { trackEvent } from '../data/analytics';
 import { siteUrl, socialImageMeta } from '../data/seo';
@@ -82,12 +83,7 @@ export default function FeedbackPage() {
         <meta name="twitter:image" content={socialImageMeta.url} />
       </Head>
 
-      <header className="site-header feedback-header" aria-label="Vedhenna feedback page">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-      </header>
-
+      <SiteHeader />
       <main className="feedback-page">
         <section className="feedback-hero">
           <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care" width="1717" height="916" />

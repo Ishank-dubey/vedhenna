@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import { trackEvent } from '../../data/analytics';
 import { getProductApplyPath, getProductBySlug, products } from '../../data/products';
@@ -86,29 +87,19 @@ export default function ProductPage({ product }) {
         />
       </Head>
 
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-        <nav>
-          <a className="active" href="/products" aria-current="page">Products</a>
-          <a href="/#ingredients">Ingredients</a>
-          <a href="/#reviews">Reviews</a>
-          <a href={getProductApplyPath(product)}>How to Apply</a>
-          <a href={`/order?product=${product.slug}`}>Order</a>
-        </nav>
-      </header>
-
+      <SiteHeader product={product} />
       <main className="ingredient-page product-page">
-        <header className="apply-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt={`${product.name} by Vedhenna`} width="1717" height="916" />
-          <div className="hero-overlay" />
-          <div className="apply-hero-content">
-            <a href="/products">Back to products</a>
-            <p className="eyebrow">{product.category}</p>
+        <header className="product-intro">
+          <img src={product.image} alt="" width="1717" height="916" />
+          <div>
+            <a className="product-back" href="/products">Back to products</a>
             <h1>{product.name}</h1>
+            <div className="product-card-meta">
+              <span>{product.introductoryPrice}</span>
+              <span>{product.status}</span>
+            </div>
             <p>{product.heroLine}</p>
-            <div className="local-seo-actions">
+            <div className="product-card-actions">
               <a
                 className="button primary"
                 href={`/order?product=${product.slug}`}

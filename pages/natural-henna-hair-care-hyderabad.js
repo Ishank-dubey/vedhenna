@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { trackEvent } from '../data/analytics';
 import { getBreadcrumbJsonLd, siteUrl, socialImageMeta } from '../data/seo';
@@ -33,19 +34,7 @@ export default function NaturalHennaHairCareHyderabadPage() {
         />
       </Head>
 
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-        <nav>
-          <a href="/products">Products</a>
-          <a href="/#ingredients">Ingredients</a>
-          <a href="/#reviews">Reviews</a>
-          <a href="/how-to-apply">How to Apply</a>
-          <a href="/order">Order</a>
-        </nav>
-      </header>
-
+      <SiteHeader />
       <main className="ingredient-page local-seo-page">
         <header className="apply-hero local-seo-hero">
           <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural henna hair care paste" width="1717" height="916" />

@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useEffect, useState } from 'react';
+import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { trackEvent } from '../data/analytics';
 import { ingredientPages } from '../data/ingredients';
@@ -15,10 +15,9 @@ const seo = {
 
 const business = {
   name: 'Vedhenna',
-  category: 'Natural hair care',
-  headline: 'Herbal hair care products made with trusted botanical ingredients.',
-  intro:
-    'Hyderabad-based natural hair care products crafted with traditional herbs for rich color, conditioning, and delivery across India.',
+  category: 'Vedhenna · Hyderabad',
+  headline: 'Botanical hair care',
+  intro: 'Discover our original Henna Paste and henna-free Hair Pack, delivered across India.',
   phone: '+91 98286 08796',
   whatsappNumber: '919828608796',
   email: 'preetisharma.0613@gmail.com',
@@ -51,7 +50,7 @@ const business = {
   stats: [
     ['8', 'botanical ingredients', '#ingredients'],
     ['2', 'Vedhenna products', '/products'],
-    ['', 'Read about the hair care benefits of Vedhenna products', '/usage-and-benefits']
+    ['', 'Explore hair care benefits →', '/usage-and-benefits']
   ],
   reviews: [
     {
@@ -118,7 +117,6 @@ const localBusinessJsonLd = {
   sameAs: [business.instagramUrl]
 };
 
-const Icon = ({ children }) => <span className="icon" aria-hidden="true">{children}</span>;
 const loveFeatures = [
   ['Helps reduce hair fall', '/reduce_hairfall.png', 'Hair fall reduction'],
   ['Supports healthy hair growth', '/supports_healthy_hair_growth.png', 'Healthy hair growth'],
@@ -133,97 +131,7 @@ const perfectForFeatures = [
   ['Dry and dull hair', '/dry_dull.png', 'Dry and dull hair'],
   ['Dry and itchy scalp', '/Dry_itchy_scalp.png', 'Dry and itchy scalp']
 ];
-const navLinks = [
-  ['product', 'Products'],
-  ['ingredients', 'Ingredients'],
-  ['reviews', 'Reviews'],
-  ['how-to-apply', 'How to Apply', '/how-to-apply'],
-  ['order', 'Order', '/order']
-];
-
-const monthBannerStorageKey = 'vedhenna-month-banner-dismissed';
-
 export default function Home() {
-  const [activeSection, setActiveSection] = useState('');
-  const [showMonthBanner, setShowMonthBanner] = useState(false);
-
-  const dismissMonthBanner = () => {
-    setShowMonthBanner(false);
-
-    try {
-      window.localStorage.setItem(monthBannerStorageKey, 'true');
-    } catch (error) {
-      // If storage is blocked, closing should still work for this page view.
-    }
-  };
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(monthBannerStorageKey) !== 'true') {
-        setShowMonthBanner(true);
-      }
-    } catch (error) {
-      setShowMonthBanner(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    const sections = navLinks
-      .map(([id]) => document.getElementById(id))
-      .filter(Boolean);
-
-    const updateActiveSection = () => {
-      const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
-      const activationLine = headerHeight + 48;
-      const hero = document.getElementById('top');
-      const heroBottom = hero?.getBoundingClientRect().bottom || 0;
-      let currentSectionId = '';
-      let closestDistance = Number.POSITIVE_INFINITY;
-
-      sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const isNearViewport = rect.bottom >= activationLine && rect.top <= window.innerHeight;
-        const distance = Math.abs(rect.top - activationLine);
-
-        if (isNearViewport && distance < closestDistance) {
-          closestDistance = distance;
-          currentSectionId = section.id;
-        }
-      });
-
-      setActiveSection(currentSectionId);
-    };
-
-    updateActiveSection();
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
-
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!showMonthBanner) {
-      return undefined;
-    }
-
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') {
-        dismissMonthBanner();
-      }
-    };
-
-    window.addEventListener('keydown', handleEscape);
-
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [showMonthBanner]);
-
-  const handleBannerOrder = () => {
-    dismissMonthBanner();
-  };
-
   return (
     <>
       <Head>
@@ -248,73 +156,8 @@ export default function Home() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
       </Head>
-      {showMonthBanner && (
-        <div
-          className="month-banner-backdrop"
-          role="presentation"
-          onClick={dismissMonthBanner}
-        >
-          <aside
-            className="month-banner-dialog"
-            aria-label="Vedhenna one month banner"
-            role="dialog"
-            aria-modal="true"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="month-banner-close"
-              type="button"
-              aria-label="Close banner"
-              onClick={dismissMonthBanner}
-            >
-              &times;
-            </button>
-            <img
-              className="month-banner-image"
-              src="/vedhenna-month-banner.jpeg"
-              alt="Vedhenna one month celebration banner"
-              width="853"
-              height="1280"
-            />
-            <div className="month-banner-actions">
-              <a
-                className="button primary"
-                href="/order"
-                onClick={() => {
-                  trackEvent('Order CTA Clicked', { location: 'month_banner' });
-                  handleBannerOrder();
-                }}
-              >
-                Order now
-              </a>
-            </div>
-          </aside>
-        </div>
-      )}
+      <SiteHeader />
       <main>
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="#top" aria-label={`${business.name} home`}>
-          <span>{business.name}</span>
-        </a>
-        <nav>
-          {navLinks.map(([id, label, href]) => (
-            <a
-              className={activeSection === id ? 'active' : ''}
-              href={href || `#${id}`}
-              key={id}
-              onClick={() => {
-                if (!href) {
-                  setActiveSection(id);
-                }
-              }}
-              aria-current={activeSection === id ? 'page' : undefined}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
       <section className="hero" id="top">
         <img
           className="hero-image"
@@ -326,26 +169,11 @@ export default function Home() {
         <div className="hero-overlay" />
         <div className="hero-content">
           <p className="eyebrow">{business.category}</p>
-          <h1>{business.name}</h1>
-          <p className="hero-title">{business.headline}</p>
+          <h1>{business.headline}</h1>
           <p className="hero-copy">{business.intro}</p>
           <div className="hero-actions">
-            <a
-              className="button whatsapp"
-              href="/order"
-              onClick={() => trackEvent('Order CTA Clicked', { location: 'home_hero' })}
-            >
-              <Icon>&gt;</Icon>
-              Order now
-            </a>
-            <a
-              className="button secondary"
-              href={`tel:${business.phone.replace(/[^0-9]/g, '')}`}
-              onClick={() => trackEvent('Contact Clicked', { channel: 'phone', location: 'home_hero' })}
-            >
-              <Icon>#</Icon>
-              {business.phone}
-            </a>
+            <a className="button primary" href="/products">Explore products</a>
+            <a className="button secondary" href="/how-to-apply">How to apply</a>
           </div>
         </div>
       </section>
@@ -365,19 +193,15 @@ export default function Home() {
 
       <section className="section" id="product">
         <div className="section-heading">
-          <p className="eyebrow">The Products</p>
-          <h2>Vedhenna now has a small natural hair care catalogue.</h2>
-          <p>
-            Choose from the original Vedhenna Henna Paste or the new Vedhenna Hair Pack. Both are made around familiar botanical hair care ingredients and are available for ordering from Hyderabad.
-          </p>
+          <p className="eyebrow">Our products</p>
+          <h2>Choose your hair care blend</h2>
           <a className="section-link" href="/products">
-            View full product catalogue
+            Compare products →
           </a>
         </div>
-        <div className="product-grid">
+        <div className="product-grid catalogue-grid">
           {business.products.map((product) => (
             <article className="product-card" key={product.slug}>
-              <p className="eyebrow">{product.category}</p>
               <h3>{product.name}</h3>
               <p>{product.summary}</p>
               <div className="product-card-meta">
@@ -491,7 +315,7 @@ export default function Home() {
         </a>
       </section>
 
-      <section className="contact-details" aria-label="Contact details">
+      <section className="contact-details" id="contact" aria-label="Contact details">
         <p className="eyebrow">Contact Details</p>
         <div className="contact-details-list">
           <a
@@ -510,6 +334,11 @@ export default function Home() {
         </div>
       </section>
 
+      <details className="celebration">
+        <summary>Celebrating our first month</summary>
+        <img src="/vedhenna-month-banner.jpeg" alt="Vedhenna one month celebration" width="853" height="1280" loading="lazy" />
+        <a className="button primary" href="/order" onClick={() => trackEvent('Order CTA Clicked', { location: 'month_banner' })}>Order now</a>
+      </details>
       <SiteFooter />
 
       </main>

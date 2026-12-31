@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
 import { trackEvent } from '../../data/analytics';
 import { products } from '../../data/products';
@@ -34,48 +35,15 @@ export default function ProductsPage() {
         />
       </Head>
 
-      <header className="site-header" aria-label="Primary navigation">
-        <a className="brand" href="/" aria-label="Vedhenna home">
-          <span>Vedhenna</span>
-        </a>
-        <nav>
-          <a className="active" href="/products" aria-current="page">Products</a>
-          <a href="/#ingredients">Ingredients</a>
-          <a href="/#reviews">Reviews</a>
-          <a href="/how-to-apply">How to Apply</a>
-          <a href="/order">Order</a>
-        </nav>
-      </header>
-
+      <SiteHeader />
       <main className="ingredient-page product-catalogue-page">
-        <header className="apply-hero">
-          <img className="apply-hero-image" src="/vedhenna-hero.jpg" alt="Vedhenna natural hair care products" width="1717" height="916" />
-          <div className="hero-overlay" />
-          <div className="apply-hero-content">
-            <a href="/">Back to Vedhenna</a>
-            <p className="eyebrow">Product catalogue</p>
-            <h1>Vedhenna natural hair care products</h1>
-            <p>
-              Choose between the original Vedhenna Henna Paste and the new Vedhenna Hair Pack. Both products are
-              built around familiar botanical hair care ingredients and direct ordering support.
-            </p>
-          </div>
-        </header>
-
-        <section className="section product-catalogue-section">
-          <div className="section-heading">
-            <p className="eyebrow">Catalogue</p>
-            <h2>Two Vedhenna products for natural color care.</h2>
-            <p>
-              Review the product details, ingredients, price status, and application guidance before starting your order.
-            </p>
-          </div>
+        <section className="product-catalogue-section">
+          <h1>Our products</h1>
           <div className="product-grid catalogue-grid">
             {products.map((product) => (
               <article className="product-card" key={product.slug}>
-                <p className="eyebrow">{product.category}</p>
-                <h3>{product.name}</h3>
-                <p>{product.detail}</p>
+                <h2>{product.name}</h2>
+                <p>{product.heroLine}</p>
                 <div className="product-card-meta">
                   <span>{product.introductoryPrice}</span>
                   <span>{product.status}</span>
