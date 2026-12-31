@@ -393,8 +393,7 @@ a.stat:hover {
   margin-bottom: 0;
 }
 
-.product-card-meta,
-.product-card-actions {
+.product-card-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -406,11 +405,77 @@ a.stat:hover {
 }
 
 .product-card-actions {
-  margin-top: 8px;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(16px, 2vw, 28px);
+  margin-top: 6px;
 }
 
-.product-intro .secondary,
-.product-card .secondary,
+.product-order,
+.product-more {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 46px;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.product-order {
+  background: var(--forest);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 10px;
+  transition: background-color 160ms ease;
+}
+
+.product-order:hover,
+.product-order:focus-visible {
+  background: #103a30;
+}
+
+.product-more {
+  color: var(--forest);
+  gap: 6px;
+}
+
+.product-more:hover,
+.product-more:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 520px) {
+  .product-detail-section .ingredient-info-card {
+    padding: 16px;
+  }
+
+  .product-card-actions {
+    column-gap: 14px;
+    margin-top: 4px;
+  }
+
+  .product-order,
+  .product-more {
+    font-size: 0.875rem;
+    gap: 5px;
+  }
+
+  .product-order {
+    flex: 1 0 auto;
+    max-width: 190px;
+    padding-inline: 10px;
+  }
+
+  .product-more {
+    flex: 1 0 auto;
+  }
+}
+
+
 .ingredient-info-card .secondary {
   background: rgba(31, 93, 80, 0.08);
   border-color: rgba(31, 93, 80, 0.18);
@@ -554,12 +619,7 @@ a.stat:hover {
     font-size: 0.85rem;
   }
 
-  .product-page .button,
-  .catalogue-grid .button {
-    flex: 1;
-    font-size: 0.9rem;
-    padding: 10px 4px;
-  }
+
 }
 
 .product-detail-section {
@@ -1893,9 +1953,47 @@ h2 {
   font-size: 1.25rem;
 }
 
-.product-card-actions .button:hover,
+.hero-actions .button {
+  border-radius: 10px;
+  min-height: 50px;
+  padding-inline: 22px;
+  font-weight: 650;
+  transition: background-color 160ms ease;
+}
+
 .hero-actions .button:hover {
-  filter: brightness(0.92);
+  transform: none;
+}
+
+.hero-explore {
+  color: #123e31;
+  background: #fff7e6;
+}
+
+.hero-explore:hover {
+  background: #fff;
+}
+
+.hero-guide {
+  color: white;
+  background: rgba(12, 34, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+}
+
+.hero-guide:hover {
+  background: var(--forest);
+}
+
+@media (max-width: 520px) {
+  .hero-actions {
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .hero-actions .button {
+    font-size: 0.94rem;
+    min-height: 48px;
+  }
 }
 
 .celebration summary {

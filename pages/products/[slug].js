@@ -1,8 +1,8 @@
 import Head from 'next/head';
+import ProductActions from '../../components/ProductActions';
 import SiteHeader from '../../components/SiteHeader';
 import SiteFooter from '../../components/SiteFooter';
-import { trackEvent } from '../../data/analytics';
-import { getProductApplyPath, getProductBySlug, products } from '../../data/products';
+import { getProductBySlug, products } from '../../data/products';
 import {
   getAbsoluteUrl,
   getBreadcrumbJsonLd,
@@ -99,21 +99,7 @@ export default function ProductPage({ product }) {
               <span>{product.status}</span>
             </div>
             <p>{product.heroLine}</p>
-            <div className="product-card-actions">
-              <a
-                className="button primary"
-                href={`/order?product=${product.slug}`}
-                onClick={() => trackEvent('Order CTA Clicked', {
-                  location: 'product_detail_hero',
-                  product: product.slug
-                })}
-              >
-                Order now
-              </a>
-              <a className="button secondary" href={getProductApplyPath(product)}>
-                How to apply
-              </a>
-            </div>
+            <ProductActions product={product} location="product_detail_hero" showGuide />
           </div>
         </header>
 
@@ -176,21 +162,7 @@ export default function ProductPage({ product }) {
             <h2>Product-aware guidance</h2>
             <p>{product.applyIntro}</p>
             <p>{product.orderNote}</p>
-            <div className="ingredient-actions">
-              <a className="button primary" href={getProductApplyPath(product)}>
-                Read how to apply
-              </a>
-              <a
-                className="button secondary"
-                href={`/order?product=${product.slug}`}
-                onClick={() => trackEvent('Order CTA Clicked', {
-                  location: 'product_detail_application',
-                  product: product.slug
-                })}
-              >
-                Start order
-              </a>
-            </div>
+            <ProductActions product={product} location="product_detail_application" showGuide />
           </article>
 
           <article className="ingredient-info-card product-faq-card">

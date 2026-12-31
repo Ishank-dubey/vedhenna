@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import ProductActions from '../components/ProductActions';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { trackEvent } from '../data/analytics';
@@ -172,8 +173,20 @@ export default function Home() {
           <h1>{business.headline}</h1>
           <p className="hero-copy">{business.intro}</p>
           <div className="hero-actions">
-            <a className="button primary" href="/products">Explore products</a>
-            <a className="button secondary" href="/how-to-apply">How to apply</a>
+            <a className="button hero-explore" href="/products">
+              Explore products
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+            <a className="button hero-guide" href="/how-to-apply">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14" />
+              </svg>
+              How to apply
+            </a>
           </div>
         </div>
       </section>
@@ -208,19 +221,7 @@ export default function Home() {
                 <span>{product.introductoryPrice}</span>
                 <span>{product.status}</span>
               </div>
-              <div className="product-card-actions">
-                <a className="button primary" href={`/products/${product.slug}`}>View product</a>
-                <a
-                  className="button secondary"
-                  href={`/order?product=${product.slug}`}
-                  onClick={() => trackEvent('Order CTA Clicked', {
-                    location: 'home_product_card',
-                    product: product.slug
-                  })}
-                >
-                  Order now
-                </a>
-              </div>
+              <ProductActions product={product} location="home_product_card" />
             </article>
           ))}
         </div>
