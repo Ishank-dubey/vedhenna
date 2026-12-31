@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 const targets = [
-  '.stat strong', '.product-card', '.ingredient-chip', '.how-to-apply',
-  '.benefit-card', '.feature-row', '.review-card', '.social-card', '.contact-details'
+  '.stat strong', '#product .product-card', '#ingredients .ingredient-chip', '.how-to-apply',
+  '.benefit-card', '.feature-list > h3', '.feature-row', '.review-card', '.social-card', '.contact-details',
+  '.ingredient-info-card', '.ingredient-next .ingredient-chip', '.apply-video-card',
+  '.botanical-photo-frame', '.botanical-visual'
 ].join(', ');
 
 function countUp(element) {
@@ -23,10 +25,10 @@ function countUp(element) {
   };
 }
 
-export default function useHomeMotion() {
-  const main = useRef(null);
-
+export default function usePageMotion(path) {
   useEffect(() => {
+    const main = document.querySelector('main');
+    if (!main) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
 
@@ -35,7 +37,7 @@ export default function useHomeMotion() {
       // Stagger only siblings entering together, so single-column layouts respond immediately.
       const groups = new Map();
       for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
+        if (!isIntersecting || reduced.matches) continue;
         observer.unobserve(target);
         if (target.matches('.stat strong')) {
           cleanups.push(countUp(target));
@@ -45,7 +47,12 @@ export default function useHomeMotion() {
         const group = target.parentElement;
         const index = groups.get(group) || 0;
         groups.set(group, index + 1);
-        const distance = target.matches('.contact-details') ? 0 : 14;
+        const feature = group.matches('.feature-list');
+        const secondGroup = feature && group.matches('.feature-list-compact');
+        // Offset the second heading only when both columns enter together.
+        const offset = secondGroup && groups.has(group.previousElementSibling) ? 100 : 0;
+        const fadeOnly = target.matches('.contact-details, .botanical-photo-frame, .botanical-visual');
+        const distance = fadeOnly ? 0 : feature ? 10 : 14;
         const animation = target.animate(
           [
             { opacity: 0.65, transform: `translateY(${distance}px)` },
@@ -53,7 +60,7 @@ export default function useHomeMotion() {
           ],
           {
             duration: 480,
-            delay: Math.min(index * 55, 275),
+            delay: offset + Math.min(index * 55, 275),
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'backwards'
           }
@@ -62,7 +69,7 @@ export default function useHomeMotion() {
       }
     });
 
-    main.current.querySelectorAll(targets).forEach((element) => observer.observe(element));
+    main.querySelectorAll(targets).forEach((element) => observer.observe(element));
 
     function stop() {
       observer.disconnect();
@@ -72,7 +79,5 @@ export default function useHomeMotion() {
 
     reduced.addEventListener('change', stop);
     return stop;
-  }, []);
-
-  return main;
+  }, [path]);
 }

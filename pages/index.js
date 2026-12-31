@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import useHomeMotion from '../hooks/useHomeMotion';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import { trackEvent } from '../data/analytics';
@@ -133,8 +132,6 @@ const perfectForFeatures = [
   ['Dry and itchy scalp', '/Dry_itchy_scalp.png', 'Dry and itchy scalp']
 ];
 export default function Home() {
-  const main = useHomeMotion();
-
   return (
     <>
       <Head>
@@ -160,7 +157,7 @@ export default function Home() {
         />
       </Head>
       <SiteHeader />
-      <main ref={main}>
+      <main>
       <section className="hero" id="top">
         <img
           className="hero-image"
