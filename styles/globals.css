@@ -1439,6 +1439,17 @@ textarea {
   font-weight: 900;
 }
 
+.site-footer .footer-company-link {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer .footer-company-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .product-catalogue-page {
   display: flex;
   flex-direction: column;
