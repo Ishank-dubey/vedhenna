@@ -30,6 +30,9 @@ const getInitialQuantities = (selectedSlug = defaultProduct.slug) =>
 
 export default function OrderPage() {
   const router = useRouter();
+  const [usesWhatsApp, setUsesWhatsApp] = useState(false);
+  useEffect(() => setUsesWhatsApp(isLikelyMobileDevice()), []);
+
   const [quantities, setQuantities] = useState(() => getInitialQuantities());
   const [formStatus, setFormStatus] = useState('');
   const [formError, setFormError] = useState('');
@@ -149,6 +152,9 @@ export default function OrderPage() {
       .filter((product) => product.quantity > 0),
     [quantities]
   );
+
+  const itemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = selectedItems.reduce((sum, item) => sum + item.quantity * Number(item.priceValue), 0);
 
   const orderDetails = useMemo(() => {
     if (!selectedItems.length) {
@@ -335,33 +341,24 @@ export default function OrderPage() {
 
       <SiteHeader />
       <main className="order-page">
-        <header className="order-heading">
-          <h1>Your order</h1>
-          <p>Choose quantities, then enter your delivery details.</p>
-        </header>
-
-        <section className="order-builder" aria-label="Vedhenna order builder">
+        <section className="order-builder" aria-label="Order Vedhenna">
           <div className="order-products">
-            <div className="section-heading compact">
-              <p className="eyebrow">Products</p>
-              <h2>Choose quantity</h2>
-            </div>
+            <h1>Your order</h1>
             <div className="order-product-list">
               {products.map((product) => (
                 <article className="order-product-row" key={product.slug}>
-                  <img src={product.image} alt={product.name} width="1717" height="916" />
                   <div>
-                    <h3>{product.name}</h3>
-                    <p>{product.summary}</p>
-                    <span>{product.introductoryPrice} - {product.status}</span>
+                    <h2>{product.shortName}</h2>
+                    <span>₹{product.priceValue} each</span>
                   </div>
-                  <div className="quantity-control" aria-label={`${product.name} quantity`}>
+                  <div className="quantity-control" role="group" aria-label={`${product.name} quantity`}>
                     <button
                       type="button"
+                      disabled={!quantities[product.slug]}
                       aria-label={`Decrease ${product.name}`}
                       onClick={() => setProductQuantity(product.slug, (quantities[product.slug] || 0) - 1)}
                     >
-                      -
+                      −
                     </button>
                     <strong>{quantities[product.slug] || 0}</strong>
                     <button
@@ -375,6 +372,13 @@ export default function OrderPage() {
                 </article>
               ))}
             </div>
+            <div className="order-subtotal" aria-live="polite" aria-atomic="true">
+              <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</span>
+              <strong>₹{subtotal}</strong>
+            </div>
+            <p className="order-hint">
+              {itemCount ? 'We’ll confirm delivery fees and the final total.' : 'Add at least one item to continue.'}
+            </p>
           </div>
 
           <form
@@ -383,37 +387,25 @@ export default function OrderPage() {
             name="order"
             onSubmit={handleSubmit}
           >
-            <div className="order-summary-box">
-              <p className="eyebrow">Order summary</p>
-              <textarea
-                className="order-summary-textarea"
-                name="message"
-                rows="6"
-                value={orderDetails}
-                readOnly
-                required
-              />
-              <p>
-                Delivery or transport fee may be added based on the address. We will confirm the final order details before
-                processing.
-              </p>
+            <h2>Delivery details</h2>
+            <input type="hidden" name="message" value={orderDetails} />
+            <div className="order-contact-fields">
+              <label>
+                Full name
+                <input type="text" name="name" autoComplete="name" required />
+              </label>
+              <label className="desktop-only-field">
+                Phone (optional)
+                <input type="tel" name="phone" autoComplete="tel" />
+              </label>
+              <label className="order-email">
+                Email
+                <input type="email" name="email" autoComplete="email" required />
+              </label>
             </div>
-
             <label>
-              Name
-              <input type="text" name="name" placeholder="Your name" required />
-            </label>
-            <label>
-              Email
-              <input type="email" name="email" placeholder="you@example.com" required />
-            </label>
-            <label className="desktop-only-field">
-              Phone <span className="optional-label">Optional</span>
-              <input type="tel" name="phone" placeholder="+91 98765 43210" />
-            </label>
-            <label>
-              Address
-              <textarea name="address" rows="3" placeholder="Delivery address" required />
+              Delivery address
+              <textarea name="address" autoComplete="street-address" rows="2" placeholder="House or flat, street, locality" required />
             </label>
             <div className="delivery-location-fields">
               <label>
@@ -444,6 +436,26 @@ export default function OrderPage() {
                     <option value={country.name} key={country.code} />
                   ))}
                 </datalist>
+              </label>
+              <label>
+                {isIndiaDelivery ? 'PIN code' : 'Postal code (optional)'}
+                <input
+                  type="text"
+                  name="postalCode"
+                  autoComplete="postal-code"
+                  inputMode={isIndiaDelivery ? 'numeric' : 'text'}
+                  pattern={isIndiaDelivery ? '[1-9][0-9]{5}' : undefined}
+                  maxLength={isIndiaDelivery ? 6 : 12}
+                  placeholder={isIndiaDelivery ? '6 digits' : 'Postal code'}
+                  value={deliveryLocation.postalCode}
+                  onChange={(event) => setDeliveryLocation((location) => ({
+                    ...location,
+                    postalCode: isIndiaDelivery
+                      ? event.target.value.replace(/\D/g, '').slice(0, 6)
+                      : event.target.value.slice(0, 12)
+                  }))}
+                  required={isIndiaDelivery}
+                />
               </label>
               <label>
                 State
@@ -495,34 +507,15 @@ export default function OrderPage() {
                   </datalist>
                 ) : null}
               </label>
-              <label>
-                PIN / Postal code {!isIndiaDelivery ? <span className="optional-label">Optional</span> : null}
-                <input
-                  type="text"
-                  name="postalCode"
-                  autoComplete="postal-code"
-                  inputMode={isIndiaDelivery ? 'numeric' : 'text'}
-                  pattern={isIndiaDelivery ? '[1-9][0-9]{5}' : undefined}
-                  maxLength={isIndiaDelivery ? 6 : 12}
-                  placeholder={isIndiaDelivery ? '6-digit PIN code' : 'Postal code'}
-                  value={deliveryLocation.postalCode}
-                  onChange={(event) => setDeliveryLocation((location) => ({
-                    ...location,
-                    postalCode: isIndiaDelivery
-                      ? event.target.value.replace(/\D/g, '').slice(0, 6)
-                      : event.target.value.slice(0, 12)
-                  }))}
-                  required={isIndiaDelivery}
-                />
-              </label>
             </div>
-            <label>
-              Note <span className="optional-label">Optional</span>
-              <textarea name="note" rows="4" placeholder="Any timing, delivery, or product note..." />
-            </label>
-            <button className="button primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending...' : 'Place order'}
+            <details className="order-note">
+              <summary>Add a note (optional)</summary>
+              <textarea aria-label="Order note" name="note" rows="2" placeholder="Timing, delivery or product request" />
+            </details>
+            <button className="button order-continue" type="submit" disabled={isSubmitting || !itemCount}>
+              {isSubmitting ? 'Sending…' : usesWhatsApp ? 'Continue to WhatsApp' : 'Send order by email'}
             </button>
+            {usesWhatsApp && <p className="order-hint">Tap Send in WhatsApp to place your order.</p>}
             {formStatus ? (
               <p className={`form-status ${formStatus.includes('sent') ? 'success' : ''}`} role="status">
                 {formStatus}
